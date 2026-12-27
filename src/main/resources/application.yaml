@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: Linko
@@ -9,17 +10,24 @@ spring:
     hibernate:
       ddl-auto: update
 
-  servlet:
-    multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+  data:
+    redis:
+      host: ${REDIS_URL}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
 
 server:
+  port: 8081
   servlet:
     context-path: /api/v1
 
 app:
   base-url: ${BASE_URL}
+  frontend-urls: ${FRONTEND_URL}
 
   short-code:
     length: 6
@@ -27,8 +35,8 @@ app:
 
   rate-limit:
     shorten:
-      requests-per-minute: 10
-      requests-per-hour: 100
+      requests-per-minute: 2
+      requests-per-hour: 10
     login:
       requests-per-minute: 5
       requests-per-hour: 30
@@ -47,7 +55,9 @@ app:
       secret-key: ${JWT_REFRESH_SECRET}
       expiration: ${JWT_REFRESH_EXPIRATION}
 
-  imagekit:
-    public-key: ${IMAGEKIT_PUBLIC_KEY}
-    private-key: ${IMAGEKIT_PRIVATE_KEY}
-    url-endpoint: ${IMAGEKIT_URL_ENDPOINT}
+logging:
+  level:
+    com.service: DEBUG
+    org.springframework.data.redis: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

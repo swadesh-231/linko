@@ -28,6 +28,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = {
         "DB_URL=jdbc:h2:mem:linko",
+        "BASE_URL=http://localhost:8081/api/v1",
+        "FRONTEND_URL=http://localhost:4200",
+        "REDIS_URL=localhost",
         "JWT_ACCESS_SECRET=test-access-secret-at-least-32-bytes-long",
         "JWT_ACCESS_EXPIRATION=900000",
         "JWT_REFRESH_SECRET=test-refresh-secret-at-least-32-bytes-long",
