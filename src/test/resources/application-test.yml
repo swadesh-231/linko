@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:linko;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  data:
+    redis:
+      url: redis://127.0.0.1:1
+
+app:
+  base-url: http://localhost:8081/api/v1
+  frontend-urls: http://localhost:5173
+
+  cleanup:
+    interval-minutes: 1440
+
+  jwt:
+    access-token:
+      secret-key: test-access-secret-at-least-32-bytes-long
+      expiration: 900000
+    refresh-token:
+      secret-key: test-refresh-secret-at-least-32-bytes-long
+      expiration: 604800000
