@@ -1,13 +1,16 @@
 package com;
 
+import com.config.EnvConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
+@ConfigurationPropertiesScan
 public class LinkoApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(LinkoApplication.class, args);
-	}
+    public static void main(String[] args) {
+        EnvConfig.load();
+        SpringApplication.run(LinkoApplication.class, args);
+    }
 
 }
