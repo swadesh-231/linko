@@ -1,5 +1,6 @@
-package com.service;
+package com.service.impl;
 
+import com.service.UrlAnalyticsService;
 import com.dto.UrlAnalyticsResponse;
 import com.entity.ClickEvent;
 import com.entity.UrlData;

@@ -1,5 +1,6 @@
-package com.security.service;
+package com.security.service.impl;
 
+import com.security.service.AuthService;
 import com.dto.AuthTokens;
 import com.dto.LoginRequest;
 import com.dto.UserRequest;

@@ -1,5 +1,6 @@
-package com.service;
+package com.service.impl;
 
+import com.service.RateLimitService;
 import com.config.RateLimitProperties.RateLimit;
 import com.exception.RateLimitExceededException;
 import lombok.RequiredArgsConstructor;
