@@ -1,5 +1,10 @@
 package com.linko;
 
+import com.entity.ClickEvent;
+import com.repository.ClickEventRepository;
+import jakarta.persistence.EntityManagerFactory;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,10 +20,15 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
+import static org.hamcrest.Matchers.aMapWithSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -48,6 +58,12 @@ class LinkoApplicationTests {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private ClickEventRepository clickEventRepository;
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     @Test
     void ownerCreatesLinkAnyoneFollowsItAndOwnerSeesAnalytics() throws Exception {
@@ -186,6 +202,63 @@ class LinkoApplicationTests {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void analyticsGroupClicksByUtcHourAndDay() throws Exception {
+        String token = accessToken(registerAndLogin());
+        String code = shorten(token, Map.of("originalUrl", "https://example.com/hours"));
+        clickEventRepository.saveAll(List.of(
+                click(code, "2026-01-01T23:30:00Z", "https://ref.example.com"),
+                click(code, "2026-01-01T23:45:00Z", "https://ref.example.com"),
+                click(code, "2026-01-02T09:05:00Z", null)));
+
+        mockMvc.perform(authorized(get("/analytics/" + code), token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clicksByHour", aMapWithSize(2)))
+                .andExpect(jsonPath("$.clicksByHour['23:00']").value(2))
+                .andExpect(jsonPath("$.clicksByHour['9:00']").value(1))
+                .andExpect(jsonPath("$.clicksByDay", aMapWithSize(2)))
+                .andExpect(jsonPath("$.clicksByDay['2026-01-01']").value(2))
+                .andExpect(jsonPath("$.clicksByDay['2026-01-02']").value(1))
+                .andExpect(jsonPath("$.clicksByReferrer", aMapWithSize(1)))
+                .andExpect(jsonPath("$.clicksByReferrer['https://ref.example.com']").value(2))
+                .andExpect(jsonPath("$.recentClicks[0].timestamp").value("2026-01-02T09:05:00Z"));
+    }
+
+    @Test
+    void analyticsKeepOnlyTheTopTwentyReferrers() throws Exception {
+        String token = accessToken(registerAndLogin());
+        String code = shorten(token, Map.of("originalUrl", "https://example.com/referrers"));
+        List<ClickEvent> clicks = new ArrayList<>();
+        IntStream.range(0, 25).forEach(index ->
+                clicks.add(click(code, "2026-01-01T00:00:00Z", "https://ref" + index + ".example.com")));
+        clicks.add(click(code, "2026-01-01T00:00:00Z", "https://ref24.example.com"));
+        clickEventRepository.saveAll(clicks);
+
+        mockMvc.perform(authorized(get("/analytics/" + code), token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clicksByReferrer", aMapWithSize(20)))
+                .andExpect(jsonPath("$.clicksByReferrer['https://ref24.example.com']").value(2));
+    }
+
+    @Test
+    void analyticsLoadOnlyTheRecentClicks() throws Exception {
+        String token = accessToken(registerAndLogin());
+        String code = shorten(token, Map.of("originalUrl", "https://example.com/busy"));
+        clickEventRepository.saveAll(IntStream.range(0, 50)
+                .mapToObj(index -> click(code, "2026-01-01T00:00:00Z", null))
+                .toList());
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+
+        mockMvc.perform(authorized(get("/analytics/" + code), token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recentClicks.length()").value(10));
+
+        assertEquals(10, statistics.getEntityStatistics(ClickEvent.class.getName()).getLoadCount());
+        statistics.setStatisticsEnabled(false);
+    }
+
     private JsonNode registerAndLogin() throws Exception {
         String email = uniqueEmail();
         postJson("/auth/register", Map.of("name", "Test User", "email", email, "password", PASSWORD))
@@ -224,6 +297,14 @@ class LinkoApplicationTests {
 
     private JsonNode read(ResultActions result) throws Exception {
         return objectMapper.readTree(result.andReturn().getResponse().getContentAsString());
+    }
+
+    private ClickEvent click(String shortCode, String timestamp, String referrer) {
+        return ClickEvent.builder()
+                .shortCode(shortCode)
+                .timestamp(Instant.parse(timestamp))
+                .referrer(referrer)
+                .build();
     }
 
     private String accessToken(JsonNode tokens) {
