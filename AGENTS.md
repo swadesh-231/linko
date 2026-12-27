@@ -1,19 +1,20 @@
-
 # Linko Backend — Agent Rules
 
 ## Project
 
-Production-ready URL shortener backend.
-
-Existing Spring Boot 4, Spring Security 7 and Gradle
-Groovy DSL project. Folder structure is already created.
+URL shortener backend with JWT authentication.
 
 Stack:
-- Neon PostgreSQL + Spring Data JPA
-- Upstash Redis
+- Java 21, Spring Boot 4, Spring Security 7, Gradle Groovy DSL
+- Spring Data JPA with H2
+- Redis for the URL cache, rate limits and refresh tokens
 - JJWT 0.13.0
+- Java records, Lombok and MapStruct
+
+Planned, not built yet:
+- Neon PostgreSQL
+- Upstash Redis
 - Google and GitHub OAuth2
-- Java records + Lombok + MapStruct
 
 Backend only.
 
@@ -23,10 +24,13 @@ Backend only.
 - Inspect existing code before implementation.
 - Do not recreate the project.
 - Follow SOLID without overengineering.
+- Use the builder pattern where an object has many fields.
 - Use constructor injection.
 - Keep controllers thin and logic in services.
 - Use record DTOs and MapStruct.
 - Never expose entities, secrets or tokens.
+- Never add comments to code or configuration.
+- Add only what the task needs.
 
 ## Approval
 
@@ -43,16 +47,15 @@ Explain why the change is required and wait for approval.
 
 For each task:
 
-1. Read specs and relevant skills.
-2. Inspect existing implementation.
-3. Define acceptance criteria and implementation plan.
-4. Request approval.
-5. Write failing tests (RED).
-6. Implement minimum solution (GREEN).
-7. Refactor and run regression tests.
-8. Verify API behavior on localhost.
-9. Review Git diff and update specs/tasks.md.
-10. Report results and suggest a commit message.
+1. Inspect the existing implementation.
+2. Define acceptance criteria and an implementation plan.
+3. Request approval.
+4. Write failing tests (RED).
+5. Implement the minimum solution (GREEN).
+6. Refactor and run regression tests.
+7. Verify API behavior on localhost.
+8. Review the Git diff.
+9. Commit and report the results.
 
 Stop after each approved task.
 
@@ -61,22 +64,23 @@ Stop after each approved task.
 Use the existing Gradle Wrapper.
 
     ./gradlew test
-    ./gradlew check
-    ./gradlew bootRun
+    ./gradlew build
+    ./gradlew bootRun --args='--spring.profiles.active=dev'
 
 Use isolated test databases.
 Never run tests against production Neon or Upstash.
 
 ## Git
 
+- Work directly on `master`.
 - Preserve existing user changes.
-- Provide a conventional commit message for each task.
-- Ask before committing.
-- Never push. The user handles pushing.
+- Commit after each finished change, once `./gradlew build` passes.
+- Use one-line messages: `feat|fix|docs|chore|refactor|style: <specific change>`.
+- Push only when the user asks.
+- Never force-push or rewrite pushed history.
+- Never add agent attribution to commits.
 
 ## Scope
 
 No frontend.
-No Docker, CI/CD or deployment until backend completion.
-
-Start with read-only repository inspection.
+No Dockerfiles, CI/CD or deployment until the backend is complete.
