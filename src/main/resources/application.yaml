@@ -46,6 +46,9 @@ app:
     refresh:
       requests-per-minute: 10
       requests-per-hour: 60
+    click:
+      requests-per-minute: 10
+      requests-per-hour: 100
 
   cache:
     ttl-minutes: 30

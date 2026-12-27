@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -280,6 +281,21 @@ class LinkoApplicationTests {
             mockMvc.perform(from(json(post("/auth/refresh"), junk), address)).andExpect(status().isUnauthorized());
         }
         mockMvc.perform(from(json(post("/auth/refresh"), junk), address)).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void clicksBeyondTheLimitStillRedirectButAreNotCounted() throws Exception {
+        String token = accessToken(registerAndLogin());
+        String code = shorten(token, Map.of("originalUrl", "https://example.com/popular"));
+
+        for (int attempt = 0; attempt < 11; attempt++) {
+            mockMvc.perform(from(get("/" + code), "10.6.6.6")).andExpect(status().isFound());
+        }
+        mockMvc.perform(from(get("/" + code), "10.6.6.7")).andExpect(status().isFound());
+
+        mockMvc.perform(authorized(get("/stats/" + code), token))
+                .andExpect(jsonPath("$.clickCount").value(11));
+        assertEquals(11, clickEventRepository.findByShortCodeOrderByTimestampDesc(code, Limit.unlimited()).size());
     }
 
     private JsonNode registerAndLogin() throws Exception {

@@ -45,8 +45,10 @@ public class UrlShortenerController {
         if (originalUrl.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        urlAnalyticsService.recordClick(shortCode, request.getRemoteAddr(),
-                request.getHeader(HttpHeaders.USER_AGENT), request.getHeader(HttpHeaders.REFERER));
+        if (rateLimitService.tryConsume("click:" + request.getRemoteAddr() + ":" + shortCode, rateLimits.click())) {
+            urlAnalyticsService.recordClick(shortCode, request.getRemoteAddr(),
+                    request.getHeader(HttpHeaders.USER_AGENT), request.getHeader(HttpHeaders.REFERER));
+        }
         return ResponseEntity.status(HttpStatus.FOUND)
                 .header(HttpHeaders.LOCATION, originalUrl.get())
                 .build();
