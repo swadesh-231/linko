@@ -28,7 +28,8 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse register(@Valid @RequestBody UserRequest request) {
+    public UserResponse register(@Valid @RequestBody UserRequest request, HttpServletRequest httpRequest) {
+        rateLimitService.consume("register:" + httpRequest.getRemoteAddr(), rateLimits.register());
         return authService.registerUser(request);
     }
 
@@ -39,7 +40,8 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public AuthTokens refresh(@Valid @RequestBody RefreshTokenRequest request) {
+    public AuthTokens refresh(@Valid @RequestBody RefreshTokenRequest request, HttpServletRequest httpRequest) {
+        rateLimitService.consume("refresh:" + httpRequest.getRemoteAddr(), rateLimits.refresh());
         return authService.refreshToken(request.refreshToken());
     }
 

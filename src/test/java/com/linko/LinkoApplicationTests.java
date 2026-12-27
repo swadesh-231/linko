@@ -259,6 +259,29 @@ class LinkoApplicationTests {
         statistics.setStatisticsEnabled(false);
     }
 
+    @Test
+    void registrationIsRateLimitedPerAddress() throws Exception {
+        String address = "10.8.8.8";
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            Map<String, String> user = Map.of("name", "Test User", "email", uniqueEmail(), "password", PASSWORD);
+            mockMvc.perform(from(json(post("/auth/register"), user), address)).andExpect(status().isCreated());
+        }
+        Map<String, String> user = Map.of("name", "Test User", "email", uniqueEmail(), "password", PASSWORD);
+        mockMvc.perform(from(json(post("/auth/register"), user), address)).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void tokenRefreshIsRateLimitedPerAddress() throws Exception {
+        Map<String, String> junk = Map.of("refreshToken", "junk");
+        String address = "10.7.7.7";
+
+        for (int attempt = 0; attempt < 10; attempt++) {
+            mockMvc.perform(from(json(post("/auth/refresh"), junk), address)).andExpect(status().isUnauthorized());
+        }
+        mockMvc.perform(from(json(post("/auth/refresh"), junk), address)).andExpect(status().isTooManyRequests());
+    }
+
     private JsonNode registerAndLogin() throws Exception {
         String email = uniqueEmail();
         postJson("/auth/register", Map.of("name", "Test User", "email", email, "password", PASSWORD))
