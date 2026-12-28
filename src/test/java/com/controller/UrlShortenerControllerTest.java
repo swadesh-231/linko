@@ -110,6 +110,9 @@ class UrlShortenerControllerTest extends IntegrationTest {
         mockMvc.perform(json(authorized(post("/shorten"), other),
                         Map.of("originalUrl", "https://example.com", "customAlias", "actuator")))
                 .andExpect(status().isConflict());
+        mockMvc.perform(json(authorized(post("/shorten"), other),
+                        Map.of("originalUrl", "https://example.com", "customAlias", "health")))
+                .andExpect(status().isConflict());
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.security;
 import com.integration.IntegrationTest;
 import org.junit.jupiter.api.Test;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -17,6 +18,20 @@ class SecurityConfigTest extends IntegrationTest {
                 .andExpect(jsonPath("$.status").value("UP"));
         mockMvc.perform(head("/actuator/health/liveness"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void anyoneCanCallTheHealthRoute() throws Exception {
+        mockMvc.perform(get("/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+        mockMvc.perform(head("/health"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void theHealthPathIsOpenOnlyForReading() throws Exception {
+        mockMvc.perform(delete("/health")).andExpect(status().isUnauthorized());
     }
 
     @Test

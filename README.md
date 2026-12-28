@@ -38,6 +38,7 @@ The API is served at `http://localhost:8081/api/v1`.
 | POST | `/auth/refresh` | No | `refreshToken` |
 | POST | `/auth/logout` | No | `refreshToken` |
 | POST | `/shorten` | Yes | `originalUrl`, optional `customAlias`, `expiresAt` |
+| GET | `/health` | No | |
 | GET | `/{shortCode}` | No | |
 | GET | `/stats/{shortCode}` | Yes | |
 | GET | `/analytics/{shortCode}` | Yes | |

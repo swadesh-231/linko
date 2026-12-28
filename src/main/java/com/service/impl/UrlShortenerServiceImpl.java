@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 @Slf4j
 public class UrlShortenerServiceImpl implements UrlShortenerService {
-    private static final Set<String> RESERVED_ALIASES = Set.of("actuator", "error");
+    private static final Set<String> RESERVED_ALIASES = Set.of("actuator", "error", "health");
 
     private final UrlRepository urlRepository;
     private final UrlMapper urlMapper;
