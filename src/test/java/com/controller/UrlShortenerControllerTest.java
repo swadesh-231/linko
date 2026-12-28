@@ -1,6 +1,6 @@
 package com.controller;
 
-import com.IntegrationTest;
+import com.integration.IntegrationTest;
 import com.dto.LoginRequest;
 import com.dto.UserRequest;
 import com.repository.ClickEventRepository;

@@ -1,6 +1,6 @@
 package com.service.impl;
 
-import com.IntegrationTest;
+import com.integration.IntegrationTest;
 import com.config.RateLimitProperties.RateLimit;
 import com.exception.RateLimitExceededException;
 import com.service.RateLimitService;

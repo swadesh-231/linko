@@ -1,6 +1,6 @@
 package com.service;
 
-import com.IntegrationTest;
+import com.integration.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

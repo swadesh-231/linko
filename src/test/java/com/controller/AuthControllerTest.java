@@ -1,6 +1,6 @@
 package com.controller;
 
-import com.IntegrationTest;
+import com.integration.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;

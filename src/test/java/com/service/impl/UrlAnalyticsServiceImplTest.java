@@ -1,6 +1,6 @@
 package com.service.impl;
 
-import com.IntegrationTest;
+import com.integration.IntegrationTest;
 import com.dto.CreateUrlRequest;
 import com.dto.UrlAnalyticsResponse;
 import com.entity.ClickEvent;
