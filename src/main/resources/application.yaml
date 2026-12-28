@@ -21,7 +21,11 @@ spring:
           min-idle: 0
 
 server:
-  port: 8081
+  port: ${PORT:8081}
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      remote-ip-header: CF-Connecting-IP
   servlet:
     context-path: /api/v1
 
