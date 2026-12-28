@@ -5,6 +5,10 @@ spring:
 
   datasource:
     url: ${DB_URL}
+    hikari:
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
 
   jpa:
     hibernate:
@@ -58,7 +62,7 @@ app:
     ttl-minutes: 30
 
   cleanup:
-    interval-minutes: 1
+    interval-minutes: 60
 
   jwt:
     access-token:
