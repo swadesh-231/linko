@@ -23,6 +23,6 @@ Running the app needs Redis on `localhost:6379` and a `.env` file (see README.md
 
 - The root package is `com` (`com.LinkoApplication`), so new packages go under `com.`. Do not rename or move it without approval.
 - `controller`, `service`, `repository`, `entity`, `dto`, `mapper`, `config` and `exception` hold the layers. JWT, filters, users and refresh tokens live under `security`.
-- The context path is `/api/v1`. Only `/auth/**` and `GET /{shortCode}` are public.
+- The context path is `/api/v1`. Only `/auth/**`, `GET /{shortCode}` and `/actuator/health/liveness` are public.
 - Tests mirror the main packages and cover controllers and services. Spring tests extend `IntegrationTest`, which uses the `test` profile (`application-test.yml`), H2 in memory and a Redis container from Testcontainers that is cleared before each test.
 - This uses Spring Boot 4.2.1 with modular starters. The web starter is `spring-boot-starter-webmvc`, not `-web`. Test slice annotations come from per-feature test starters, so check the actual packages instead of relying on Boot 3 import paths.
