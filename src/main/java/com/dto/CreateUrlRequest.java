@@ -1,17 +1,17 @@
 package com.dto;
 
+import com.validation.RedirectUrl;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import org.hibernate.validator.constraints.URL;
 
 import java.time.Instant;
 
 public record CreateUrlRequest(
 
     @NotBlank(message = "URL is required")
-    @URL(protocol = "https", message = "URL must be a valid HTTPS URL")
+    @RedirectUrl
     @Size(max = 2048, message = "URL must not exceed 2048 characters")
     String originalUrl,
 

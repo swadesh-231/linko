@@ -6,6 +6,8 @@ import com.dto.UserRequest;
 import com.repository.ClickEventRepository;
 import com.security.service.AuthService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Limit;
 import org.springframework.http.HttpHeaders;
@@ -135,6 +137,35 @@ class UrlShortenerControllerTest extends IntegrationTest {
         mockMvc.perform(authorized(get("/stats/" + code), token))
                 .andExpect(jsonPath("$.clickCount").value(11));
         assertEquals(11, clickEventRepository.findByShortCodeOrderByTimestampDesc(code, Limit.unlimited()).size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "https:foo",
+            "https:///path",
+            "https://bank.example@evil.example",
+            "https://evil.example\\@bank.example",
+            "https://localhost:8081/api/v1/loop",
+            "https://LOCALHOST:9/loop",
+            "https://localhost./loop",
+            "https://%6Cocalhost/loop",
+            "https://example.com/a b",
+            "https://example.com/a\r\nSet-Cookie:x"
+    })
+    void linksThatCouldMisleadAreRejected(String url) throws Exception {
+        mockMvc.perform(json(authorized(post("/shorten"), accessToken()), Map.of("originalUrl", url)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "https://example.com:8443/p?x=1|2",
+            "https://my_site.example.com/",
+            "https://münchen.example/ü"
+    })
+    void unusualButValidLinksAreAccepted(String url) throws Exception {
+        mockMvc.perform(json(authorized(post("/shorten"), accessToken()), Map.of("originalUrl", url)))
+                .andExpect(status().isCreated());
     }
 
     private String accessToken() {
